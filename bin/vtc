@@ -21,7 +21,7 @@ $defaultConfig = [
 $crm = trim(strval(getenv('CRM')));
 $home = $_SERVER['HOME'];
 
-// Parse global flags (-x / --xdebug, -v / --verbose, --debug-error)
+// Parse global flags (-x / --xdebug, -v / --verbose, --debug-error, --crm NAME / --crm=NAME)
 $xdebug = false;
 $verbose = false;
 $debugError = false;
@@ -34,6 +34,16 @@ foreach ($argv as $k => $v) {
         unset($argv[$k]);
     } elseif ($v === '--debug-error') {
         $debugError = true;
+        unset($argv[$k]);
+    } elseif ($v === '--crm' || strpos($v, '--crm=') === 0) {
+        $crm = trim($v === '--crm' ? strval(@$argv[$k + 1]) : substr($v, 6));
+        if ($crm === '' || $crm[0] === '-') {
+            fwrite(STDERR, 'Missing CRM name. Use: --crm <name>'.PHP_EOL);
+            exit(1);
+        }
+        if ($v === '--crm') {
+            unset($argv[$k + 1]);
+        }
         unset($argv[$k]);
     }
 }
@@ -103,6 +113,7 @@ Options
   -x, --xdebug             Enable Xdebug session (XDEBUG_SESSION_START=PHPSTORM)
   -v, --verbose            Enable verbose output for the HTTP client
       --debug-error        Enable error debug (DEBUG_ERROR=yes)
+      --crm NAME           Target a named CRM instance (same as CRM=NAME)
 
 Environment
   CRM=<name>               Target a named CRM instance (~/.vtc/<name>/)
