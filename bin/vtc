@@ -40,6 +40,13 @@ foreach ($argv as $k => $v) {
 $argv = array_values($argv);
 
 $command = strtolower(trim(@$argv[1]));
+if (in_array($command, ['ls', '--list'])) {
+    $command = 'list';
+}
+$bareList = $command == 'list' && trim(@$argv[2]) === '';
+if ($bareList) {
+    $command = 'crm list';
+}
 if ($command == 'list' && strtolower(trim(@$argv[2])) == 'types') {
     $command = 'list types';
     array_splice($argv, 2, 1);
@@ -182,6 +189,10 @@ if (in_array($command, ['crm-list', 'crm:list', 'crm list', 'crmlist', 'list-crm
     echo str_repeat('-', $w0 + 42).PHP_EOL;
     foreach ($rows as $row) {
         echo str_pad($row[0], $w0 + 2).$row[1].PHP_EOL;
+    }
+
+    if ($bareList) {
+        fwrite(STDERR, PHP_EOL.'Looking for the types (modules) of a CRM? Use: '.($envPrefix ?: 'CRM=<name> ').'vtc list types'.PHP_EOL);
     }
     exit(0);
 }
